@@ -1625,7 +1625,7 @@
     transition: background var(--pk-duration);
 }
 
-.pk-option:hover:not(:disabled),
+.pk-option:hover:not(:disabled, .pk-disabled),
 .pk-option:focus-visible {
     background: var(--pk-surface-3);
     outline-offset: calc(-1 * var(--pk-focus-width));

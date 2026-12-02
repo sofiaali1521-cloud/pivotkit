@@ -531,9 +531,8 @@ export function Option({ onSelect, icon, checked, checkbox = false, children, hi
     const secondId = useId();
     const role = inMenu ? menuItemRole(checked, checkbox) : undefined;
     const { guide } = useContext(HelpContext);
-    // an item of a menu that does nothing now stays in the arrow keys' way (aria-disabled), so its
-    // reason is heard (WAI-ARIA Authoring Practices: disabled menu items are focusable)
-    const off = inMenu && disabled;
+    // a disabled option stays focusable (aria-disabled) so keyboard users can reach it and hear
+    // its reason (WAI-ARIA Authoring Practices: disabled menu items and dialog options)
     return (
         <button
             type="button"
@@ -541,14 +540,13 @@ export function Option({ onSelect, icon, checked, checkbox = false, children, hi
             aria-checked={inMenu && checked !== undefined ? checked : undefined}
             aria-pressed={!inMenu && checked !== undefined ? checked : undefined}
             aria-current={current ? "true" : undefined}
-            aria-disabled={off || undefined}
+            aria-disabled={disabled || undefined}
             aria-describedby={describes ? secondId : undefined}
-            className={`pk-option${checked ? " pk-checked" : ""}${danger ? " pk-danger" : ""}${tone === "accent" ? " pk-accent" : ""}${off ? " pk-disabled" : ""}`}
+            className={`pk-option${checked ? " pk-checked" : ""}${danger ? " pk-danger" : ""}${tone === "accent" ? " pk-accent" : ""}${disabled ? " pk-disabled" : ""}`}
             data-pk-option=""
             data-testid={testId}
             {...guided(guide, testId)}
-            disabled={off ? undefined : disabled}
-            onClick={off ? undefined : onSelect}
+            onClick={disabled ? undefined : onSelect}
         >
             <span className="pk-option-icon">{checked || current ? <Icon name="check" /> : icon ? <Icon name={/** @type {any} */ (icon)} /> : null}</span>
             <span className="pk-option-text">

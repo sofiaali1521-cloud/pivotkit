@@ -6,6 +6,10 @@ All notable changes to `pivotkit-react` are documented in this file. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- Disabled options outside a menu (Export entries and Chart types) now use `aria-disabled` instead of the native `disabled` attribute, so keyboard users can focus them and hear why they are unavailable ([#1117](https://github.com/eizedev/pivotkit/issues/1117)).
+
 ## [0.13.0] - 2026-12-01
 
 ### Added

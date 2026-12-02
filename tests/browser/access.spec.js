@@ -200,6 +200,45 @@ test.describe("names, roles and sizes", () => {
         await expect(combo).toHaveAccessibleDescription(TEXTS.chartNeedsValues);
     });
 
+    test("disabled options outside a menu stay focusable without activating", async ({ page }) => {
+        await page.goto("?data=sales");
+        // Export dialog: PNG is off while Table is shown, yet arrow keys and focus reach it
+        await toolbar(page, "export");
+        const png = page.getByTestId("export-png");
+        await expect(png).toHaveAttribute("aria-disabled", "true");
+        await expect(png).not.toHaveAttribute("disabled", "");
+        await expect(png).toHaveAccessibleDescription(TEXTS.exportPngNeedsChart);
+        await page.getByTestId("export-html").focus();
+        await page.keyboard.press("ArrowDown");
+        await expect(png).toBeFocused();
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Space");
+        await png.click({ force: true });
+        await expect(page.locator(".pk-popover")).toHaveCount(1);
+        await page.keyboard.press("Escape");
+
+        // Chart settings dialog: Bars and lines is off with one value, yet focusable and non-actionable
+        await toolbar(page, "chart-settings");
+        const auto = page.getByTestId("chart-auto");
+        await expect(auto).toHaveAttribute("aria-pressed", "true");
+        const combo = page.getByTestId("chart-combo");
+        await expect(combo).toHaveAttribute("aria-disabled", "true");
+        await expect(combo).not.toHaveAttribute("disabled", "");
+        await expect(combo).toHaveAccessibleDescription(TEXTS.chartNeedsValues);
+        await page.getByTestId("chart-heatmap").focus();
+        await page.keyboard.press("Tab");
+        await expect(combo).toBeFocused();
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Space");
+        await combo.click({ force: true });
+        await expect(page.locator(".pk-popover")).toHaveCount(1);
+        await expect(auto).toHaveAttribute("aria-pressed", "true");
+        await expect(combo).toHaveAttribute("aria-pressed", "false");
+        // Enabled chart option still works
+        await page.getByTestId("chart-line").click();
+        await expect(page.locator(".pk-popover")).toHaveCount(0);
+    });
+
     test("a field in the list describes what a click on it does from where it is", async ({ page }) => {
         await page.goto("?data=tickets");
         const field = (name) => page.locator(`.pk-field[data-field="${name}"] .pk-field-name`);
